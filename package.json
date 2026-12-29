@@ -11,15 +11,16 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@huggingface/transformers": "^4.2.0",
-    "next": "^15.1.0",
+    "@huggingface/transformers": "^4.4.0",
+    "next": "^15.5.31",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "wrangler": "^4.102.0"
+    "wrangler": "^4.177.0"
   },
   "overrides": {
-    "protobufjs": "^7.6.5"
+    "protobufjs": "^7.6.5",
+    "postcss": "^8.5.23"
   }
 }

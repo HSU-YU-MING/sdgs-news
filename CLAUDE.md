@@ -169,35 +169,41 @@ Gemini 金鑰，已另行撤銷）。刪之前確認過 `git log --all -S` 零�
 
 2026-08-23 已移出版控並加進 `.gitignore`。看到它出現在 `git status` 就是 ignore 沒生效，不要重新加回去。
 
-## 套件：不要修，除非時機到了
+## 套件：整批升級，不要 `npm audit fix`
 
-### ⚠ 絕對不要在這個 repo 跑 `npm audit fix`
+### ⚠ 還是不要在這個 repo 跑 `npm audit fix`
 
-2026-08-11 踩過：它會把 `wrangler` 升版、`miniflare` 換成 **5.x alpha**。
+2026-08-11 踩過：它會在你沒準備好的時候把 `wrangler` / `miniflare` 換大版本。
 那兩個是**唯一的部署工具與本機 Functions 引擎**——壞掉等於既不能部署、也不能在本機驗證，
-而這個 repo 沒有測試可以接住你。目前鎖在 wrangler 4.102.0 / miniflare 4.x。
+而這個 repo 沒有測試可以接住你。要升級就**手動改 `package.json` 的版本範圍、整批升**，
+升完一定 `npm run preview` 實際分析一篇新聞。
 
-要修單一套件請用 `package.json` 的 **`overrides`**（`protobufjs: ^7.6.5` 就是這樣精準修掉的）。
+要修單一遞移相依請用 `package.json` 的 **`overrides`**：`protobufjs`（onnxruntime-web 帶進來）、
+`postcss`（next 15 釘死 8.4.31，有 high advisory，只在建置期跑）都是這樣精準修掉的。
 
-### npm audit 的判讀留帳（避免下次重新緊張）
+### 2026-12-29 已整批升級，`npm audit` 為 0
 
-`npm audit --omit=dev` 目前約 **7 high**：`sharp`（libvips CVE ×4）、`next` 本身 8 個 advisory、
-`postcss`、`nanoid`。**全部判讀為不修。**
+8 月留下的觸發點「等 miniflare 5.x 脫離 alpha」已成立（miniflare 5.x 成為 npm `latest`，
+wrangler 4.177.0 依賴它），於是一起升：next 15.5.31、wrangler 4.177.0（miniflare 5）、
+@huggingface/transformers 4.4.0（連帶 onnxruntime 1.31.1、sharp 0.35.6、adm-zip 0.6.3），
+加上 `postcss` override。GitHub 上 54 筆 Dependabot 警示（含 next 一筆 critical）、
+`npm audit` 全部歸零。
 
-理由：這些 advisory 攻擊的全是「**執行中的 Next server**」（Server Actions DoS／SSRF、
-快取混淆、Image Optimization API、Server Function 端點外洩）或建置期路徑，
-而本站是 `output: 'export'` 純靜態匯出，**線上沒有 Next 程序可以被攻擊**；
-`sharp`／`postcss` 只在本機建置時跑，輸入來自自己的 repo。實際暴露面接近零。
+當時實測：`npm run build` 通過；`npm run preview` 底下首頁 200、`/api/embed` 經 Workers AI
+回 1024 維向量、`/api/fetch` 抓得到網頁且仍擋內部位址；介面「貼文字」分析走雲端 bge-m3
+判出 SDG 13／12／7／4；把 `/api/embed` 弄成失敗後自動退回瀏覽器本機模型
+（transformers 4.4.0）也判得出來、無錯誤。
 
-**觸發點**：等 `miniflare` 5.x 脫離 alpha，再把 wrangler + miniflare + next 一起整批升級，
-sharp 那一串會自然被帶掉。在那之前每次看到 audit 報紅，回來看這一段就好，不用重新調查。
+**暴露面的判讀仍然成立**：本站是 `output: 'export'` 純靜態匯出，線上沒有 Next 程序，
+next 的 advisory 多半攻擊不到；這次升級是為了不讓警示堆積、下次升級不用跨太大。
+next 16 是下一個大版本，**刻意沒跟**（15.x 仍在維護），要升時當成獨立任務做。
 
 ## 現況與文件不符（已知，尚未處理）
 
 - **TECH.md 說 `sdgs-news.pages.dev`「仍可用」**——自 2026-08-23 起它會 301 轉到正式網址，
   嚴格說是「仍可連、但會被轉走」。
-- **TECH.md 的「套件安全決策（2026-08-11）」數字已過時**：當時是 8 個漏洞
-  （protobufjs + sharp ×7），現在 advisory 清單長出了 next／postcss／nanoid。**結論不變、數字要重讀。**
+- **TECH.md 的「套件安全決策（2026-08-11）」是歷史紀錄**：2026-12-29 已整批升級、
+  `npm audit` 為 0，現況以 CLAUDE.md 的「套件」一節為準。
 - README 說 `npm run deploy` 等同 `wrangler pages deploy out`，實際是
   `wrangler pages deploy --commit-dirty=true`（目錄來自 `wrangler.toml`）。行為相同，寫法不同。
 
