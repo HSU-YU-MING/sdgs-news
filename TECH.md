@@ -18,7 +18,7 @@
 | --- | --- |
 | **Next.js 15**（App Router） | 主框架,以「靜態匯出」（`output: 'export'`）打包成純靜態網站 |
 | **React 19** | 前端介面（輸入框、模式切換、結果卡片、金鑰設定面板） |
-| **Cloudflare Pages** | 部署平台。對外網址是 `sdgs.cornhsu.com`,平台原生網址 `sdgs-news.pages.dev` 仍可用 |
+| **Cloudflare Pages** | 部署平台。對外網址是 `sdgs.cornhsu.com`,平台原生網址 `sdgs-news.pages.dev` 會 301 轉到正式網址（`functions/_middleware.js`；預覽部署 `<hash>.sdgs-news.pages.dev` 刻意不轉） |
 | **Cloudflare Pages Functions** | 後端（Workers 執行環境）,即 `functions/` 資料夾 |
 | **Cloudflare Workers AI** | 後端免費 AI（語意向量模型 bge-m3） |
 | **Cloudflare KV** | 鍵值儲存,做「每日呼叫上限」計數器（防扣費） |
@@ -114,6 +114,8 @@ sharp 的修補版（0.35.2）必須靠那次升級才拉得到,所以一併延�
 且輸入圖片來自自己的 repo。
 
 **何時重看**：miniflare 5.x 脫離 alpha 後,一起升 next + wrangler + miniflare,sharp 會自然被帶上來。
+
+**後續（2026-12-29，已處理）**：觸發點成立（miniflare 5.x 成為 npm `latest`），已整批升級 next 15.5.31、wrangler 4.177.0、@huggingface/transformers 4.4.0，並以 `overrides` 修掉 postcss。`npm audit` 與 GitHub 上 54 筆 Dependabot 警示全部歸零。本節以上是 8 月當時的決策紀錄；現況與升級方式以 CLAUDE.md 的「套件」一節為準。
 
 ## 一句話總結
 

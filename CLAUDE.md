@@ -198,14 +198,10 @@ wrangler 4.177.0 依賴它），於是一起升：next 15.5.31、wrangler 4.177.
 next 的 advisory 多半攻擊不到；這次升級是為了不讓警示堆積、下次升級不用跨太大。
 next 16 是下一個大版本，**刻意沒跟**（15.x 仍在維護），要升時當成獨立任務做。
 
-## 現況與文件不符（已知，尚未處理）
+## 現況與文件不符
 
-- **TECH.md 說 `sdgs-news.pages.dev`「仍可用」**——自 2026-08-23 起它會 301 轉到正式網址，
-  嚴格說是「仍可連、但會被轉走」。
-- **TECH.md 的「套件安全決策（2026-08-11）」是歷史紀錄**：2026-12-29 已整批升級、
-  `npm audit` 為 0，現況以 CLAUDE.md 的「套件」一節為準。
-- README 說 `npm run deploy` 等同 `wrangler pages deploy out`，實際是
-  `wrangler pages deploy --commit-dirty=true`（目錄來自 `wrangler.toml`）。行為相同，寫法不同。
+目前沒有已知的不符（2026-12-29 修掉 TECH.md 的 pages.dev 描述與套件決策、README 的部署指令）。
+發現新的不一致先記在這裡，修掉就刪。
 
 ## 收尾慣例
 

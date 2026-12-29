@@ -51,7 +51,7 @@ npm run preview    # 完整預覽,含「貼網址」代抓功能(用 Cloudflare 
 npm run deploy
 ```
 
-(等同 `next build` + `wrangler pages deploy out`,上傳到 Cloudflare Pages 專案 `sdgs-news`。)
+(等同 `next build` + `wrangler pages deploy --commit-dirty=true`,輸出目錄 `out` 由 `wrangler.toml` 指定,上傳到 Cloudflare Pages 專案 `sdgs-news`。)
 
 第一次在新電腦操作前需先登入:`npx wrangler login`。
 
